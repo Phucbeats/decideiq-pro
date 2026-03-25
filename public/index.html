@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecideIQ Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --mint:        #98FF98;
+  --mint-dark:   #4dde4d;
+  --mint-deeper: #1fa81f;
+  --mint-text:   #0a4a0a;
+  --mint-10:     rgba(152,255,152,.12);
+  --mint-20:     rgba(152,255,152,.22);
+  --mint-30:     rgba(152,255,152,.35);
+
+  --bg:        #f4f6f9;
+  --bg-2:      #eef0f4;
+  --surface:   #ffffff;
+  --border:    #e2e6ed;
+  --border-2:  #c8cfd9;
+
+  --text-1:    #0b0f1a;
+  --text-2:    #2d3748;
+  --text-3:    #5a6478;
+  --text-4:    #8a96a8;
+
+  --red:       #e53e3e;
+  --red-10:    rgba(229,62,62,.10);
+  --yellow:    #d69e2e;
+  --yellow-10: rgba(214,158,46,.10);
+  --blue:      #3182ce;
+  --blue-10:   rgba(49,130,206,.10);
+  --purple:    #805ad5;
+  --purple-10: rgba(128,90,213,.10);
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.04);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 6px 16px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 16px 32px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.05);
+  --shadow-xl: 0 32px 64px rgba(0,0,0,.12);
+
+  --r-sm:  6px;
+  --r:     10px;
+  --r-lg:  14px;
+  --r-xl:  20px;
+  --r-2xl: 28px;
+  --sw:    240px;
+}
+
+[data-theme="dark"] {
+  --bg:      #080b12;
+  --bg-2:    #0e1220;
+  --surface: #111827;
+  --border:  #1e2535;
+  --border-2:#2a3548;
+  --text-1:  #f0f4ff;
+  --text-2:  #c8d0e0;
+  --text-3:  #8090a8;
+  --text-4:  #4a5568;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.4);
+  --shadow-md: 0 6px 16px rgba(0,0,0,.5);
+  --shadow-lg: 0 16px 32px rgba(0,0,0,.6);
+}
+
+/* ═══════════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  min-height: 100vh;
+  display: flex;
+  -webkit-font-smoothing: antialiased;
+  transition: background .2s, color .2s;
+}
+
+/* ═══════════════════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════════════════ */
+.onboarding {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #060912 0%, #0d1526 50%, #060912 100%);
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.onboarding.hidden { display: none; }
+
+.ob-wrap {
+  width: 100%; max-width: 900px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  min-height: 500px;
+}
+
+.ob-left {
+  background: linear-gradient(160deg, #0a1628 0%, #0f2040 60%, #0a2818 100%);
+  padding: 48px 40px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.ob-left::before {
+  content: '';
+  position: absolute; bottom: -80px; left: -80px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(152,255,152,.15) 0%, transparent 70%);
+}
+.ob-left::after {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(152,255,152,.08) 0%, transparent 70%);
+}
+
+.ob-brand { display: flex; align-items: center; gap: 12px; }
+.ob-brand-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--mint);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 20px rgba(152,255,152,.4);
+}
+.ob-brand-name { font-size: 1.1rem; font-weight: 800; color: #fff; letter-spacing: -.3px; }
+.ob-brand-tag  { font-size: .62rem; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: 1px; }
+
+.ob-hero h2 {
+  font-size: 2rem; font-weight: 900; color: #fff;
+  letter-spacing: -.5px; line-height: 1.15;
+  margin-bottom: 12px;
+}
+.ob-hero h2 span { color: var(--mint); }
+.ob-hero p { font-size: .82rem; color: rgba(255,255,255,.45); line-height: 1.7; }
+
+.ob-features { display: flex; flex-direction: column; gap: 10px; }
+.ob-feature {
+  display: flex; align-items: center; gap: 10px;
+  font-size: .78rem; color: rgba(255,255,255,.6);
+}
+.ob-feat-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--mint); flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(152,255,152,.6);
+}
+
+.ob-right { padding: 40px 36px; display: flex; flex-direction: column; }
+
+.ob-step { display: none; flex: 1; flex-direction: column; }
+.ob-step.active { display: flex; }
+
+.ob-step-dots { display: flex; gap: 6px; margin-bottom: 28px; }
+.ob-dot { width: 24px; height: 3px; border-radius: 99px; background: var(--border-2); transition: all .3s; }
+.ob-dot.active { background: var(--mint-dark); width: 36px; }
+
+.ob-step h3 { font-size: 1.1rem; font-weight: 800; color: var(--text-1); margin-bottom: 4px; }
+.ob-step p  { font-size: .78rem; color: var(--text-3); margin-bottom: 22px; }
+
+.ob-field { margin-bottom: 14px; }
+.ob-label { display: block; font-size: .7rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+.ob-input, .ob-select {
+  width: 100%; padding: 10px 13px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); color: var(--text-1);
+  font-family: 'Inter', sans-serif; font-size: .85rem;
+  outline: none; appearance: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ob-input:focus, .ob-select:focus {
+  border-color: var(--mint-dark);
+  box-shadow: 0 0 0 3px var(--mint-20);
+}
+.ob-input::placeholder { color: var(--text-4); }
+
+.ob-nav { display: flex; gap: 8px; margin-top: auto; padding-top: 20px; }
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn { cursor: pointer; font-family: 'Inter', sans-serif; border: none; border-radius: var(--r); font-weight: 600; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-lg   { padding: 11px 20px; font-size: .88rem; }
+.btn-md   { padding: 9px 16px;  font-size: .82rem; }
+.btn-sm   { padding: 6px 12px;  font-size: .75rem; }
+.btn-xs   { padding: 4px 9px;   font-size: .68rem; }
+.btn-full { width: 100%; justify-content: center; }
+
+.btn-mint {
+  background: var(--mint); color: var(--mint-text);
+  box-shadow: 0 2px 8px rgba(77,222,77,.3);
+}
+.btn-mint:hover { background: var(--mint-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(77,222,77,.4); }
+
+.btn-dark { background: var(--text-1); color: var(--bg); }
+.btn-dark:hover { opacity: .85; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: var(--surface); color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg-2); }
+
+.btn-red { background: var(--red-10); color: var(--red); border: 1px solid rgba(229,62,62,.2); }
+.btn-red:hover { background: var(--red); color: #fff; }
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sw);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sb-logo {
+  padding: 16px 14px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px;
+}
+.sb-mark {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--mint); display: flex; align-items: center; justify-content: center;
+  font-size: .85rem;
+  box-shadow: 0 2px 8px rgba(152,255,152,.35);
+  flex-shrink: 0;
+}
+.sb-name { font-size: .85rem; font-weight: 800; color: var(--text-1); letter-spacing: -.3px; }
+.sb-tag  { font-size: .58rem; color: var(--text-4); text-transform: uppercase; letter-spacing: .8px; }
+
+.sb-nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+
+.sb-group-label {
+  font-size: .6rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-4);
+  padding: 0 8px; margin: 10px 0 3px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: .8rem; font-weight: 500;
+  color: var(--text-3); border: none; background: none;
+  width: 100%; text-align: left; transition: all .12s;
+  margin-bottom: 1px;
+}
+.nav-item:hover { background: var(--bg); color: var(--text-1); }
+.nav-item.active {
+  background: var(--mint-10); color: var(--mint-text); font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--mint-dark);
+}
+[data-theme="dark"] .nav-item.active { color: var(--mint); }
+.nav-ico { font-size: .88rem; width: 16px; text-align: center; flex-shrink: 0; }
+
+.sb-count {
+  margin-left: auto;
+  background: var(--mint-10); color: var(--mint-text);
+  font-size: .58rem; font-weight: 800;
+  padding: 1px 6px; border-radius: 99px;
+  border: 1px solid var(--mint-20);
+}
+[data-theme="dark"] .sb-count { color: var(--mint); }
+
+.sb-footer {
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+.sb-profile {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 9px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--border);
+  cursor: pointer; transition: all .15s;
+}
+.sb-profile:hover { border-color: var(--mint-dark); background: var(--mint-10); }
+.avatar {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--mint), var(--mint-dark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: .78rem; font-weight: 800; color: var(--mint-text); flex-shrink: 0;
+}
+.pf-name { font-size: .75rem; font-weight: 600; color: var(--text-1); }
+.pf-role { font-size: .62rem; color: var(--text-4); }
+
+/* ═══════════════════════════════════════════════
+   MAIN / TOPBAR
+═══════════════════════════════════════════════ */
+.main { margin-left: var(--sw); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 22px; height: 50px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.tb-title { font-size: .85rem; font-weight: 700; color: var(--text-1); }
+.tb-right { display: flex; align-items: center; gap: 8px; }
+.tb-date {
+  font-size: .7rem; color: var(--text-3);
+  background: var(--bg); border: 1px solid var(--border);
+  padding: 4px 9px; border-radius: var(--r-sm);
+}
+.theme-btn {
+  width: 30px; height: 30px; border-radius: var(--r-sm);
+  background: var(--bg); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: .85rem; transition: all .15s;
+}
+.theme-btn:hover { background: var(--mint-10); border-color: var(--mint-dark); }
+
+/* ═══════════════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════════════ */
+.section { display: none; padding: 22px; animation: fadeUp .18s ease; }
+.section.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.page-head { margin-bottom: 18px; }
+.page-head h2 { font-size: 1.15rem; font-weight: 800; color: var(--text-1); letter-spacing: -.4px; }
+.page-head p  { font-size: .75rem; color: var(--text-3); margin-top: 2px; }
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD HERO BANNER
+═══════════════════════════════════════════════ */
+.dash-hero {
+  background: linear-gradient(135deg, #0a1628 0%, #0d1e3a 50%, #071a12 100%);
+  border-radius: var(--r-xl);
+  padding: 28px 32px;
+  margin-bottom: 18px;
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px;
+}
+.dash-hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(152,255,152,.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+.dash-hero::after {
+  content: '';
+  position: absolute; bottom: -40px; left: 30%;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(49,130,206,.1) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.dash-hero-left h1 {
+  font-size: 1.5rem; font-weight: 900; color: #fff;
+  letter-spacing: -.5px; margin-bottom: 6px;
+}
+.dash-hero-left h1 span { color: var(--mint); }
+.dash-hero-left p { font-size: .8rem; color: rgba(255,255,255,.45); line-height: 1.6; max-width: 380px; }
+
+.dash-hero-right {
+  display: flex; gap: 14px; flex-shrink: 0;
+}
+.hero-stat {
+  text-align: center;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--r-lg);
+  padding: 14px 18px;
+  backdrop-filter: blur(10px);
+  min-width: 90px;
+}
+.hero-stat-val {
+  font-size: 1.6rem; font-weight: 900; color: #fff;
+  letter-spacing: -.5px; line-height: 1;
+}
+.hero-stat-val.green { color: var(--mint); }
+.hero-stat-val.yellow { color: #ffd700; }
+.hero-stat-label { font-size: .62rem; color: rgba(255,255,255,.4); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* ═══════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════ */
+.stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+@media(max-width:900px) { .stat-grid { grid-template-columns: repeat(2,1fr); } }
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-xs);
+  position: relative; overflow: hidden;
+  transition: box-shadow .2s, transform .2s;
+}
+.stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+.stat-card .accent-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.stat-card.c-green .accent-bar { background: linear-gradient(90deg, var(--mint-dark), var(--mint)); }
+.stat-card.c-yellow .accent-bar { background: linear-gradient(90deg, #d69e2e, #f6d860); }
+.stat-card.c-red .accent-bar    { background: linear-gradient(90deg, var(--red), #fc8181); }
+.stat-card.c-blue .accent-bar   { background: linear-gradient(90deg, var(--blue), #63b3ed); }
+.stat-card.c-purple .accent-bar { background: linear-gradient(90deg, var(--purple), #b794f4); }
+
+.stat-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; margin-bottom: 10px;
+}
+.c-green  .stat-icon { background: var(--mint-10); }
+.c-yellow .stat-icon { background: var(--yellow-10); }
+.c-red    .stat-icon { background: var(--red-10); }
+.c-blue   .stat-icon { background: var(--blue-10); }
+.c-purple .stat-icon { background: var(--purple-10); }
+
+.stat-lbl { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text-4); margin-bottom: 4px; }
+.stat-val { font-size: 1.55rem; font-weight: 900; color: var(--text-1); letter-spacing: -.4px; line-height: 1; }
+.stat-sub { font-size: .68rem; color: var(--text-4); margin-top: 4px; }
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+.card + .card { margin-top: 14px; }
+
+.card-head {
+  padding: 13px 17px 11px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ch-title { font-size: .82rem; font-weight: 700; color: var(--text-1); }
+.ch-sub   { font-size: .68rem; color: var(--text-4); margin-top: 1px; }
+.card-body { padding: 16px; }
+
+/* Grid layouts */
+.g2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; align-items: start; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+@media(max-width:900px) { .g2,.g3 { grid-template-columns: 1fr; } }
+
+/* ═══════════════════════════════════════════════
+   FORM
+═══════════════════════════════════════════════ */
+.form-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.form-group { margin-bottom: 12px; }
+.f-label {
+  display: block; font-size: .68rem; font-weight: 700;
+  color: var(--text-3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px;
+}
+.f-input, .f-select, .f-textarea {
+  width: 100%; padding: 8px 11px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); color: var(--text-1);
+  font-family: 'Inter', sans-serif; font-size: .83rem;
+  outline: none; transition: border-color .15s, box-shadow .15s; appearance: none;
+}
+.f-input::placeholder { color: var(--text-4); }
+.f-input:focus, .f-select:focus, .f-textarea:focus {
+  border-color: var(--mint-dark); background: var(--surface);
+  box-shadow: 0 0 0 3px var(--mint-20);
+}
+.f-textarea { resize: none; height: 64px; }
+
+/* ═══════════════════════════════════════════════
+   VORLAGE PILLS
+═══════════════════════════════════════════════ */
+.vp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px; }
+.vp {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px; background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); cursor: pointer; transition: all .15s;
+}
+.vp:hover { border-color: var(--mint-dark); background: var(--mint-10); }
+.vp.active { border-color: var(--mint-dark); background: var(--mint-10); box-shadow: 0 0 0 2px var(--mint-20); }
+.vp-ico  { font-size: 1rem; }
+.vp-name { font-size: .75rem; font-weight: 600; color: var(--text-1); }
+.vp-desc { font-size: .62rem; color: var(--text-4); }
+
+/* ═══════════════════════════════════════════════
+   SCORE BAR
+═══════════════════════════════════════════════ */
+.score-wrap { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.score-row  { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.score-row span { font-size: .7rem; color: var(--text-3); }
+.score-num { font-size: .9rem; font-weight: 800; color: var(--text-1); }
+.score-track { background: var(--bg-2); border-radius: 99px; height: 8px; overflow: hidden; }
+.score-fill  { height: 100%; border-radius: 99px; width: 0%; transition: width .9s cubic-bezier(.34,1.56,.64,1); }
+
+/* ═══════════════════════════════════════════════
+   RESULT BOX
+═══════════════════════════════════════════════ */
+.result-box {
+  display: none; margin-top: 12px;
+  border-radius: var(--r-lg); padding: 14px 16px;
+  animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
+  border: 1.5px solid transparent;
+}
+@keyframes popIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+.result-box.kaufen   { background: rgba(152,255,152,.07); border-color: rgba(77,222,77,.3); }
+.result-box.lassen   { background: var(--red-10);         border-color: rgba(229,62,62,.3); }
+.result-box.vorsicht { background: var(--yellow-10);      border-color: rgba(214,158,46,.3); }
+
+.result-top { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.r-emoji { font-size: 1.3rem; }
+.r-title { font-size: .9rem; font-weight: 800; }
+.kaufen   .r-title { color: var(--mint-text); }
+.lassen   .r-title { color: var(--red); }
+.vorsicht .r-title { color: var(--yellow); }
+[data-theme="dark"] .kaufen .r-title { color: var(--mint); }
+.r-text { font-size: .76rem; color: var(--text-3); line-height: 1.6; }
+
+.r-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.r-chip {
+  font-size: .65rem; font-weight: 600; color: var(--text-3);
+  background: var(--bg); border: 1px solid var(--border);
+  padding: 2px 7px; border-radius: 99px;
+}
+
+/* KI Block */
+.ki-block {
+  margin-top: 10px; padding: 10px 12px;
+  background: var(--bg-2); border-radius: var(--r);
+  border-left: 3px solid var(--mint-dark);
+}
+.ki-block-label { font-size: .62rem; font-weight: 700; color: var(--mint-text); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+[data-theme="dark"] .ki-block-label { color: var(--mint); }
+.ki-block-text { font-size: .75rem; color: var(--text-2); line-height: 1.6; font-style: italic; }
+
+.r-actions { display: flex; gap: 7px; margin-top: 10px; }
+.r-actions .btn { flex: 1; }
+
+/* ═══════════════════════════════════════════════
+   VERGLEICHS-TOOL
+═══════════════════════════════════════════════ */
+.compare-grid { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 0; align-items: start; }
+.compare-vs {
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem; font-weight: 800; color: var(--text-4);
+  padding-top: 32px;
+}
+
+.compare-result {
+  display: none; margin-top: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.compare-result.show { display: block; }
+
+.cr-header {
+  background: linear-gradient(135deg, #0a1628, #0d1e3a);
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.cr-header h3 { font-size: .85rem; font-weight: 700; color: #fff; }
+.cr-header p  { font-size: .72rem; color: rgba(255,255,255,.4); }
+
+.cr-body { padding: 16px; }
+
+.cr-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 0; align-items: center; margin-bottom: 8px;
+  border-radius: var(--r-sm); overflow: hidden;
+}
+.cr-row:hover { background: var(--bg); }
+.cr-label  { font-size: .7rem; font-weight: 600; color: var(--text-4); padding: 6px 10px; text-align: center; text-transform: uppercase; letter-spacing: .4px; }
+.cr-val    { font-size: .8rem; font-weight: 600; color: var(--text-2); padding: 6px 10px; text-align: center; }
+.cr-val.winner { color: var(--mint-text); font-weight: 800; }
+[data-theme="dark"] .cr-val.winner { color: var(--mint); }
+
+.cr-verdict {
+  display: flex; gap: 10px; margin-top: 14px;
+}
+.cr-verdict-card {
+  flex: 1; padding: 14px 16px; border-radius: var(--r-lg);
+  text-align: center; border: 2px solid transparent;
+}
+.cr-verdict-card.winner { border-color: var(--mint-dark); background: rgba(152,255,152,.07); }
+.cr-verdict-card.loser  { border-color: var(--border); background: var(--bg); opacity: .7; }
+.cv-name  { font-size: .85rem; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+.cv-score { font-size: 1.4rem; font-weight: 900; }
+.cv-score.w { color: var(--mint-text); }
+.cv-score.l { color: var(--text-4); }
+[data-theme="dark"] .cv-score.w { color: var(--mint); }
+.cv-badge { font-size: .7rem; font-weight: 700; margin-top: 4px; }
+
+/* ═══════════════════════════════════════════════
+   REPORT / VERLAUF
+═══════════════════════════════════════════════ */
+.report-kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+.report-kpi {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 14px 16px; text-align: center;
+}
+.rk-val { font-size: 1.4rem; font-weight: 900; color: var(--text-1); }
+.rk-lbl { font-size: .65rem; color: var(--text-4); margin-top: 3px; text-transform: uppercase; letter-spacing: .5px; }
+
+/* ═══════════════════════════════════════════════
+   ABOS
+═══════════════════════════════════════════════ */
+.abo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 10px; margin-top: 12px; }
+.abo-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 14px 16px;
+  position: relative; transition: box-shadow .2s;
+}
+.abo-card:hover { box-shadow: var(--shadow-sm); }
+.abo-name  { font-size: .85rem; font-weight: 700; color: var(--text-1); margin-bottom: 4px; }
+.abo-preis { font-size: 1.1rem; font-weight: 900; color: var(--text-1); }
+.abo-zykl  { font-size: .65rem; color: var(--text-4); }
+.abo-kat   { margin-top: 6px; }
+.abo-del   {
+  position: absolute; top: 10px; right: 10px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text-4); font-size: .8rem;
+  padding: 3px 5px; border-radius: 4px; transition: all .12s;
+}
+.abo-del:hover { color: var(--red); background: var(--red-10); }
+
+.abo-total {
+  background: linear-gradient(135deg, #0a1628, #071a12);
+  border-radius: var(--r-lg); padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.abo-total-left p  { font-size: .72rem; color: rgba(255,255,255,.4); }
+.abo-total-left h3 { font-size: 1.3rem; font-weight: 900; color: #fff; }
+.abo-total-left h3 span { color: var(--mint); }
+.abo-total-right { font-size: .72rem; color: rgba(255,255,255,.35); text-align: right; }
+
+/* ═══════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════ */
+.tbl { width: 100%; border-collapse: collapse; font-size: .76rem; }
+.tbl th {
+  text-align: left; padding: 7px 11px;
+  font-size: .62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .5px; color: var(--text-4);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tbl td { padding: 9px 11px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover td { background: var(--bg); }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 3px; font-size: .62rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.badge.kaufen   { background: var(--mint-10); color: var(--mint-text); border: 1px solid var(--mint-20); }
+.badge.lassen   { background: var(--red-10);  color: var(--red);  border: 1px solid rgba(229,62,62,.2); }
+.badge.vorsicht { background: var(--yellow-10); color: var(--yellow); border: 1px solid rgba(214,158,46,.2); }
+[data-theme="dark"] .badge.kaufen { color: var(--mint); }
+
+.chip { font-size: .62rem; font-weight: 600; color: var(--text-4); background: var(--bg); padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border); }
+
+.del-btn { background: none; border: none; cursor: pointer; color: var(--text-4); padding: 3px 5px; border-radius: 4px; font-size: .78rem; transition: all .12s; }
+.del-btn:hover { color: var(--red); background: var(--red-10); }
+
+/* ═══════════════════════════════════════════════
+   PROFIL
+═══════════════════════════════════════════════ */
+.profil-banner {
+  background: linear-gradient(135deg, #0a1628, #0d1e3a, #071a12);
+  border-radius: var(--r-xl); padding: 24px 28px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden;
+}
+.profil-banner::after { content:''; position:absolute; bottom:-50px; right:-50px; width:200px; height:200px; background:radial-gradient(circle,rgba(152,255,152,.12) 0%,transparent 65%); }
+.p-av-lg {
+  width: 54px; height: 54px; border-radius: 13px;
+  background: linear-gradient(135deg, var(--mint), var(--mint-dark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; font-weight: 900; color: var(--mint-text);
+  box-shadow: 0 4px 16px rgba(152,255,152,.35); flex-shrink: 0;
+}
+.p-info h3 { font-size: .95rem; font-weight: 800; color: #fff; }
+.p-info p  { font-size: .72rem; color: rgba(255,255,255,.4); margin-top: 2px; }
+.p-since   { font-size: .62rem; color: rgba(255,255,255,.25); margin-top: 3px; }
+
+/* ═══════════════════════════════════════════════
+   DIVIDER / MISC
+═══════════════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+.empty-state {
+  text-align: center; padding: 28px;
+  color: var(--text-4); font-size: .78rem;
+  border: 1px dashed var(--border); border-radius: var(--r);
+}
+
+#toast {
+  position: fixed; bottom: 18px; right: 18px;
+  background: var(--text-1); color: var(--bg);
+  padding: 9px 15px; border-radius: var(--r);
+  font-size: .76rem; font-weight: 500;
+  opacity: 0; transform: translateY(8px);
+  transition: all .25s; pointer-events: none; z-index: 9999;
+  box-shadow: var(--shadow-lg); max-width: 260px;
+}
+
+@media(max-width:640px) {
+  .sidebar { display:none; }
+  .main { margin-left:0; }
+  .section { padding:14px; }
+  .dash-hero { flex-direction:column; }
+  .dash-hero-right { flex-wrap:wrap; }
+}
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ ONBOARDING ═══════════ -->
+<div class="onboarding hidden" id="onboarding">
+  <div class="ob-wrap">
+    <div class="ob-left">
+      <div class="ob-brand">
+        <div class="ob-brand-mark">⚡</div>
+        <div>
+          <div class="ob-brand-name">DecideIQ Pro</div>
+          <div class="ob-brand-tag">Decision Intelligence Platform</div>
+        </div>
+      </div>
+      <div class="ob-hero">
+        <h2>Triff bessere<br/><span>Entscheidungen</span>.</h2>
+        <p>Analysiere Käufe mit KI, tracke dein Budget und vergleiche Optionen — alles in einem professionellen Tool.</p>
+      </div>
+      <div class="ob-features">
+        <div class="ob-feature"><div class="ob-feat-dot"></div>KI-gestützte Analyse jeder Entscheidung</div>
+        <div class="ob-feature"><div class="ob-feat-dot"></div>Vergleichs-Tool für 2 Produkte</div>
+        <div class="ob-feature"><div class="ob-feat-dot"></div>Budget & Abo-Tracker</div>
+        <div class="ob-feature"><div class="ob-feat-dot"></div>Fortschrittsreport mit Charts</div>
+      </div>
+    </div>
+    <div class="ob-right">
+      <div class="ob-step-dots">
+        <div class="ob-dot active" id="d1"></div>
+        <div class="ob-dot" id="d2"></div>
+        <div class="ob-dot" id="d3"></div>
+      </div>
+      <!-- Step 1 -->
+      <div class="ob-step active" id="obs1">
+        <h3>Dein Profil</h3>
+        <p>Damit das Tool personalisiert wird.</p>
+        <div class="ob-field"><label class="ob-label">Name *</label><input class="ob-input" id="ob-name" placeholder="Max Mustermann" /></div>
+        <div class="ob-field"><label class="ob-label">Rolle</label><input class="ob-input" id="ob-rolle" placeholder="Student, Manager, Freelancer…" /></div>
+        <div class="ob-field"><label class="ob-label">Firma / Uni (optional)</label><input class="ob-input" id="ob-firma" placeholder="z.B. Uni Hamburg" /></div>
+        <div class="ob-nav"><button class="btn btn-lg btn-dark btn-full" onclick="obGo(2)">Weiter →</button></div>
+      </div>
+      <!-- Step 2 -->
+      <div class="ob-step" id="obs2">
+        <h3>Budget & Ziel</h3>
+        <p>Für den Budget-Tracker und die Analyse.</p>
+        <div class="ob-field"><label class="ob-label">Monatliches Limit (€)</label><input class="ob-input" type="number" id="ob-budget" placeholder="z.B. 500" /></div>
+        <div class="ob-field"><label class="ob-label">Hauptziel</label>
+          <select class="ob-select" id="ob-ziel">
+            <option value="Bessere Kaufentscheidungen treffen">💡 Bessere Kaufentscheidungen</option>
+            <option value="Budget im Griff behalten">💰 Budget kontrollieren</option>
+            <option value="Impulskäufe vermeiden">🛑 Impulskäufe vermeiden</option>
+            <option value="Investitionen analysieren">📈 Investitionen analysieren</option>
+          </select>
+        </div>
+        <div class="ob-nav">
+          <button class="btn btn-lg btn-ghost" onclick="obGo(1)">←</button>
+          <button class="btn btn-lg btn-dark" style="flex:1" onclick="obGo(3)">Weiter →</button>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="ob-step" id="obs3">
+        <h3>Alles bereit! 🚀</h3>
+        <p>Dein Profil ist eingerichtet. Starte jetzt deine erste Analyse.</p>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:16px">
+          <div style="font-size:.72rem;color:var(--text-4);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">Was dich erwartet</div>
+          <div style="font-size:.78rem;color:var(--text-2);line-height:1.8">
+            ⚡ KI-Kommentar zu jeder Analyse<br/>
+            🔄 Vergleiche 2 Produkte direkt<br/>
+            📊 Fortschrittsreport mit echten Charts<br/>
+            💳 Abo & Budget Tracker
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn btn-lg btn-ghost" onclick="obGo(2)">←</button>
+          <button class="btn btn-lg btn-mint" style="flex:1" onclick="obFinish()">✓ Loslegen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">⚡</div>
+    <div><div class="sb-name">DecideIQ</div><div class="sb-tag">Pro Platform</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-group-label">Übersicht</div>
+    <button class="nav-item active" data-s="dashboard"><span class="nav-ico">▦</span>Dashboard</button>
+
+    <div class="sb-group-label">Analyse</div>
+    <button class="nav-item" data-s="analyse"><span class="nav-ico">⚡</span>Neue Analyse</button>
+    <button class="nav-item" data-s="vergleich"><span class="nav-ico">⇄</span>Vergleichs-Tool</button>
+
+    <div class="sb-group-label">Tracking</div>
+    <button class="nav-item" data-s="report"><span class="nav-ico">📊</span>Fortschrittsreport</button>
+    <button class="nav-item" data-s="abos"><span class="nav-ico">🔄</span>Abo-Tracker</button>
+    <button class="nav-item" data-s="historie"><span class="nav-ico">☰</span>Historie<span class="sb-count" id="nav-cnt">0</span></button>
+
+    <div class="sb-group-label">Konto</div>
+    <button class="nav-item" data-s="profil"><span class="nav-ico">◎</span>Profil</button>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-profile" onclick="zeige('profil')">
+      <div class="avatar" id="sb-av">G</div>
+      <div style="flex:1;min-width:0">
+        <div class="pf-name" id="sb-nm">Gast</div>
+        <div class="pf-role" id="sb-rl">Analyst</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+  <header class="topbar">
+    <div class="tb-title" id="tb-ttl">Dashboard</div>
+    <div class="tb-right">
+      <div class="tb-date" id="tb-dt"></div>
+      <div class="theme-btn" onclick="toggleTheme()">🌙</div>
+    </div>
+  </header>
+
+  <!-- ── DASHBOARD ── -->
+  <section class="section active" id="section-dashboard">
+    <!-- Hero Banner -->
+    <div class="dash-hero">
+      <div class="dash-hero-left">
+        <h1 id="dash-greet">Guten Morgen <span>👋</span></h1>
+        <p id="dash-ziel">Dein persönliches Decision Intelligence Dashboard.</p>
+      </div>
+      <div class="dash-hero-right">
+        <div class="hero-stat">
+          <div class="hero-stat-val green" id="h-total">0</div>
+          <div class="hero-stat-label">Analysen</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="h-avg">—</div>
+          <div class="hero-stat-label">Ø Score</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val yellow" id="h-streak">0</div>
+          <div class="hero-stat-label">🔥 Streak</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-grid">
+      <div class="stat-card c-green">
+        <div class="accent-bar"></div>
+        <div class="stat-icon">✅</div>
+        <div class="stat-lbl">Empfohlen</div>
+        <div class="stat-val" id="ds-k">0</div>
+        <div class="stat-sub">Kaufen-Empfehlungen</div>
+      </div>
+      <div class="stat-card c-red">
+        <div class="accent-bar"></div>
+        <div class="stat-icon">🚫</div>
+        <div class="stat-lbl">Abgeraten</div>
+        <div class="stat-val" id="ds-l">0</div>
+        <div class="stat-sub">Lassen-Empfehlungen</div>
+      </div>
+      <div class="stat-card c-yellow">
+        <div class="accent-bar"></div>
+        <div class="stat-icon">💶</div>
+        <div class="stat-lbl">Budget geplant</div>
+        <div class="stat-val" id="ds-bp">0€</div>
+        <div class="stat-sub">Kaufempfehlungen</div>
+      </div>
+      <div class="stat-card c-blue">
+        <div class="accent-bar"></div>
+        <div class="stat-icon">💰</div>
+        <div class="stat-lbl">Gespart</div>
+        <div class="stat-val" id="ds-bs">0€</div>
+        <div class="stat-sub">Durch Lassen-Entsch.</div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div>
+        <!-- Line Chart -->
+        <div class="card">
+          <div class="card-head">
+            <div><div class="ch-title">Score-Verlauf</div><div class="ch-sub">Letzte Analysen</div></div>
+          </div>
+          <div class="card-body"><div style="height:180px"><canvas id="lineChart"></canvas></div></div>
+        </div>
+      </div>
+      <div>
+        <!-- Donut + Recent -->
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">Verteilung</div><div class="ch-sub">Kaufen / Vorsicht / Lassen</div></div></div>
+          <div class="card-body"><div style="height:160px"><canvas id="donutChart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent table -->
+    <div class="card">
+      <div class="card-head">
+        <div><div class="ch-title">Letzte Analysen</div></div>
+        <button class="btn btn-sm btn-ghost" onclick="zeige('historie')">Alle →</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Produkt</th><th>Kategorie</th><th>Score</th><th>Ergebnis</th><th>Datum</th></tr></thead>
+          <tbody id="dash-rec"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ANALYSE ── -->
+  <section class="section" id="section-analyse">
+    <div class="page-head"><h2>Neue Analyse</h2><p>KI-gestützte Kaufentscheidung</p></div>
+    <div class="g2">
+      <div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">Vorlage</div><div class="ch-sub">Optional — vorbefüllt Felder</div></div></div>
+          <div class="card-body"><div class="vp-grid" id="vp-grid"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">Entscheidungsdetails</div></div></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Produkt *</label><input class="f-input" id="f-p" placeholder="z.B. MacBook Pro M3" /></div>
+              <div class="form-group"><label class="f-label">Preis (€) *</label><input class="f-input" type="number" id="f-pr" placeholder="z.B. 1499" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Kategorie</label>
+                <select class="f-select" id="f-kat">
+                  <option value="">—</option>
+                  <option value="Technik">💻 Technik</option>
+                  <option value="Mode">👗 Mode</option>
+                  <option value="Reise">✈️ Reise</option>
+                  <option value="Essen">🍔 Essen</option>
+                  <option value="Sport">🏋️ Sport</option>
+                  <option value="Bildung">📚 Bildung</option>
+                  <option value="Wohnen">🏠 Wohnen</option>
+                  <option value="Investment">📈 Investment</option>
+                  <option value="Sonstiges">📦 Sonstiges</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="f-label">Priorität</label>
+                <select class="f-select" id="f-prio">
+                  <option value="Hoch">🔴 Hoch</option>
+                  <option value="Mittel" selected>🟡 Mittel</option>
+                  <option value="Niedrig">🟢 Niedrig</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Nutzen</label>
+                <select class="f-select" id="f-nut">
+                  <option value="">—</option>
+                  <option value="hoch">🟢 Hoch</option>
+                  <option value="mittel">🟡 Mittel</option>
+                  <option value="niedrig">🔴 Niedrig</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="f-label">Notwendigkeit</label>
+                <select class="f-select" id="f-not">
+                  <option value="">—</option>
+                  <option value="ja">✅ Brauche ich</option>
+                  <option value="vielleicht">🤷 Vielleicht</option>
+                  <option value="nein">❌ Nur Wunsch</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Budget</label>
+                <select class="f-select" id="f-les">
+                  <option value="">—</option>
+                  <option value="ja">✅ Kein Problem</option>
+                  <option value="knapp">⚠️ Knapp</option>
+                  <option value="nein">❌ Übersteigt Budget</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="f-label">Dringlichkeit</label>
+                <select class="f-select" id="f-dri">
+                  <option value="">—</option>
+                  <option value="hoch">🔥 Sofort</option>
+                  <option value="mittel">📅 In Kürze</option>
+                  <option value="niedrig">💤 Kein Druck</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-lg btn-mint btn-full" onclick="analyse()">⚡ Analyse starten</button>
+
+            <div class="score-wrap" id="score-wrap">
+              <div class="score-row"><span>Entscheidungs-Score</span><span class="score-num" id="s-num">—</span></div>
+              <div class="score-track"><div class="score-fill" id="s-fill"></div></div>
+            </div>
+
+            <div class="result-box" id="r-box">
+              <div class="result-top"><div class="r-emoji" id="r-em"></div><div class="r-title" id="r-ti"></div></div>
+              <div class="r-text" id="r-tx"></div>
+              <div class="r-meta" id="r-mt"></div>
+              <div class="ki-block" id="ki-block" style="display:none">
+                <div class="ki-block-label">⚡ KI-Analyse</div>
+                <div class="ki-block-text" id="ki-text">Analysiere…</div>
+              </div>
+              <div class="r-actions">
+                <button class="btn btn-sm btn-mint" onclick="speichern()">💾 Speichern</button>
+                <button class="btn btn-sm btn-ghost" onclick="resetForm()">✕ Verwerfen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">💡 Business-Regeln</div></div></div>
+          <div class="card-body" style="font-size:.76rem;color:var(--text-3);line-height:1.8">
+            <p><strong style="color:var(--text-1)">10x-Regel</strong><br/>Verbessert es dein Leben/Arbeit 10x? Wenn nicht — überdenken.</p>
+            <div class="divider"></div>
+            <p><strong style="color:var(--text-1)">Opportunitätskosten</strong><br/>Was könntest du alternativ mit dem Geld erreichen?</p>
+            <div class="divider"></div>
+            <p><strong style="color:var(--text-1)">Kosten pro Nutzung</strong><br/>Preis ÷ erwartete Nutzungsanzahl = echter Wert.</p>
+            <div class="divider"></div>
+            <p><strong style="color:var(--text-1)">24h-Regel</strong><br/>Impulskauf? 24 Stunden warten. Oft vergeht der Impuls.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">📊 Kategorie-Stats</div></div></div>
+          <div class="card-body" id="kat-stats"><div class="empty-state">Noch keine Daten</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VERGLEICHS-TOOL ── -->
+  <section class="section" id="section-vergleich">
+    <div class="page-head"><h2>Vergleichs-Tool</h2><p>Analysiere 2 Produkte direkt nebeneinander und finde den klaren Gewinner.</p></div>
+    <div class="card">
+      <div class="card-head"><div><div class="ch-title">Zwei Optionen vergleichen</div></div></div>
+      <div class="card-body">
+        <div class="compare-grid">
+          <!-- Produkt A -->
+          <div>
+            <div style="font-size:.7rem;font-weight:800;color:var(--mint-text);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding:4px 8px;background:var(--mint-10);border-radius:var(--r-sm);display:inline-block">Option A</div>
+            <div class="form-group"><label class="f-label">Produkt</label><input class="f-input" id="ca-p" placeholder="z.B. iPhone 15" /></div>
+            <div class="form-group"><label class="f-label">Preis (€)</label><input class="f-input" type="number" id="ca-pr" placeholder="999" /></div>
+            <div class="form-group"><label class="f-label">Nutzen</label>
+              <select class="f-select" id="ca-nut"><option value="">—</option><option value="hoch">🟢 Hoch</option><option value="mittel">🟡 Mittel</option><option value="niedrig">🔴 Niedrig</option></select>
+            </div>
+            <div class="form-group"><label class="f-label">Notwendigkeit</label>
+              <select class="f-select" id="ca-not"><option value="">—</option><option value="ja">✅ Brauche ich</option><option value="vielleicht">🤷 Vielleicht</option><option value="nein">❌ Nur Wunsch</option></select>
+            </div>
+            <div class="form-group"><label class="f-label">Budget</label>
+              <select class="f-select" id="ca-les"><option value="">—</option><option value="ja">✅ OK</option><option value="knapp">⚠️ Knapp</option><option value="nein">❌ Zu teuer</option></select>
+            </div>
+          </div>
+          <div class="compare-vs">VS</div>
+          <!-- Produkt B -->
+          <div>
+            <div style="font-size:.7rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;padding:4px 8px;background:var(--blue-10);border-radius:var(--r-sm);display:inline-block">Option B</div>
+            <div class="form-group"><label class="f-label">Produkt</label><input class="f-input" id="cb-p" placeholder="z.B. Samsung S24" /></div>
+            <div class="form-group"><label class="f-label">Preis (€)</label><input class="f-input" type="number" id="cb-pr" placeholder="899" /></div>
+            <div class="form-group"><label class="f-label">Nutzen</label>
+              <select class="f-select" id="cb-nut"><option value="">—</option><option value="hoch">🟢 Hoch</option><option value="mittel">🟡 Mittel</option><option value="niedrig">🔴 Niedrig</option></select>
+            </div>
+            <div class="form-group"><label class="f-label">Notwendigkeit</label>
+              <select class="f-select" id="cb-not"><option value="">—</option><option value="ja">✅ Brauche ich</option><option value="vielleicht">🤷 Vielleicht</option><option value="nein">❌ Nur Wunsch</option></select>
+            </div>
+            <div class="form-group"><label class="f-label">Budget</label>
+              <select class="f-select" id="cb-les"><option value="">—</option><option value="ja">✅ OK</option><option value="knapp">⚠️ Knapp</option><option value="nein">❌ Zu teuer</option></select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-lg btn-mint btn-full" style="margin-top:14px" onclick="vergleichen()">⇄ Jetzt vergleichen</button>
+      </div>
+    </div>
+
+    <div class="compare-result" id="compare-result">
+      <div class="cr-header">
+        <div><h3>Vergleichsanalyse</h3><p>Detaillierter Vergleich beider Optionen</p></div>
+      </div>
+      <div class="cr-body">
+        <div id="cr-rows"></div>
+        <div class="divider"></div>
+        <div class="cr-verdict" id="cr-verdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FORTSCHRITTSREPORT ── -->
+  <section class="section" id="section-report">
+    <div class="page-head"><h2>Fortschrittsreport</h2><p>Deine Entscheidungsqualität im Zeitverlauf.</p></div>
+
+    <div class="report-kpi-grid">
+      <div class="report-kpi"><div class="rk-val" id="rk-total">0</div><div class="rk-lbl">Analysen gesamt</div></div>
+      <div class="report-kpi"><div class="rk-val" id="rk-avg">—</div><div class="rk-lbl">Ø Score</div></div>
+      <div class="report-kpi"><div class="rk-val" id="rk-rate">—</div><div class="rk-lbl">Kaufrate</div></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-head"><div><div class="ch-title">Score-Entwicklung</div><div class="ch-sub">Alle Analysen chronologisch</div></div></div>
+        <div class="card-body"><div style="height:220px"><canvas id="reportLine"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="ch-title">Entscheidungen nach Kategorie</div></div></div>
+        <div class="card-body"><div style="height:220px"><canvas id="reportBar"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><div class="ch-title">Entscheidungsqualität</div><div class="ch-sub">Score-Verlauf mit Trend</div></div></div>
+      <div class="card-body" id="report-qual"></div>
+    </div>
+  </section>
+
+  <!-- ── ABOS ── -->
+  <section class="section" id="section-abos">
+    <div class="page-head"><h2>Abo-Tracker</h2><p>Tracke alle wiederkehrenden Ausgaben.</p></div>
+
+    <div class="g2">
+      <div>
+        <div class="abo-total">
+          <div class="abo-total-left">
+            <p>Monatliche Gesamtkosten</p>
+            <h3><span id="abo-sum">0</span> €<span style="font-size:.7rem;color:rgba(255,255,255,.3);font-weight:400">/Monat</span></h3>
+          </div>
+          <div class="abo-total-right"><div id="abo-count">0 Abos</div><div id="abo-yearly" style="margin-top:2px">0€/Jahr</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">Neues Abo hinzufügen</div></div></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Name</label><input class="f-input" id="a-n" placeholder="z.B. Netflix" /></div>
+              <div class="form-group"><label class="f-label">Preis (€)</label><input class="f-input" type="number" id="a-p" placeholder="12.99" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="f-label">Zyklus</label>
+                <select class="f-select" id="a-z">
+                  <option value="monatlich">📅 Monatlich</option>
+                  <option value="jährlich">📆 Jährlich</option>
+                  <option value="wöchentlich">📋 Wöchentlich</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="f-label">Kategorie</label>
+                <select class="f-select" id="a-k">
+                  <option value="Entertainment">🎬 Entertainment</option>
+                  <option value="Software">💻 Software</option>
+                  <option value="Fitness">🏋️ Fitness</option>
+                  <option value="Bildung">📚 Bildung</option>
+                  <option value="Sonstiges">📦 Sonstiges</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-md btn-mint btn-full" onclick="aboHinzu()">+ Abo hinzufügen</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-head"><div><div class="ch-title">Kostenverteilung</div></div></div>
+          <div class="card-body"><div style="height:200px"><canvas id="aboChart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="abo-grid" id="abo-grid">
+      <div class="empty-state" style="grid-column:1/-1">Noch keine Abos. Füge dein erstes hinzu!</div>
+    </div>
+  </section>
+
+  <!-- ── HISTORIE ── -->
+  <section class="section" id="section-historie">
+    <div class="page-head"><h2>Entscheidungs-Historie</h2><p>Alle gespeicherten Analysen.</p></div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="ch-title">Alle Einträge</div></div>
+        <span class="chip" id="h-cnt">0 Einträge</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr><th>Produkt</th><th>Preis</th><th>Kategorie</th><th>Score</th><th>Priorität</th><th>Ergebnis</th><th>KI</th><th>Datum</th><th></th></tr></thead>
+          <tbody id="h-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROFIL ── -->
+  <section class="section" id="section-profil">
+    <div class="page-head"><h2>Profil</h2></div>
+    <div style="max-width:500px">
+      <div class="profil-banner">
+        <div class="p-av-lg" id="p-av">G</div>
+        <div class="p-info">
+          <h3 id="p-nm">Gast</h3>
+          <p id="p-rl">Analyst</p>
+          <div class="p-since" id="p-since">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="ch-title">Profil bearbeiten</div></div></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group"><label class="f-label">Name</label><input class="f-input" id="pp-n" /></div>
+            <div class="form-group"><label class="f-label">Rolle</label><input class="f-input" id="pp-r" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="f-label">Firma / Uni</label><input class="f-input" id="pp-f" /></div>
+            <div class="form-group"><label class="f-label">Monatliches Budget (€)</label><input class="f-input" type="number" id="pp-b" /></div>
+          </div>
+          <div class="form-group"><label class="f-label">Ziel</label>
+            <select class="f-select" id="pp-z">
+              <option value="Bessere Kaufentscheidungen treffen">💡 Bessere Kaufentscheidungen</option>
+              <option value="Budget im Griff behalten">💰 Budget kontrollieren</option>
+              <option value="Impulskäufe vermeiden">🛑 Impulskäufe vermeiden</option>
+              <option value="Investitionen analysieren">📈 Investitionen analysieren</option>
+            </select>
+          </div>
+          <button class="btn btn-md btn-mint btn-full" onclick="profilSave()">💾 Speichern</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let pending = null;
+let activeVorlage = null;
+let charts = {};
+let abos = [];
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", async () => {
+  setDate();
+  setupNav();
+  await checkOnboarding();
+  await loadAll();
+  await loadVorlagen();
+  await loadAbos();
+});
+
+function setDate() {
+  const d = new Date();
+  document.getElementById("tb-dt").textContent = d.toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const h = d.getHours();
+  const g = h<12?"Guten Morgen":h<18?"Guten Tag":"Guten Abend";
+  document.getElementById("dash-greet").innerHTML = g + ' <span style="color:var(--mint)">👋</span>';
+}
+
+// ══════════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════════
+async function checkOnboarding() {
+  try {
+    const b = await fetch("/benutzer").then(r => r.json());
+    if (!b) { document.getElementById("onboarding").classList.remove("hidden"); return; }
+    updateUserUI(b);
+  } catch(e) {
+    document.getElementById("onboarding").classList.remove("hidden");
+  }
+}
+
+let obStep = 1;
+function obGo(n) {
+  document.getElementById("obs"+obStep).classList.remove("active");
+  document.getElementById("d"+obStep).classList.remove("active");
+  obStep = n;
+  document.getElementById("obs"+obStep).classList.add("active");
+  document.getElementById("d"+obStep).classList.add("active");
+}
+
+async function obFinish() {
+  const name   = document.getElementById("ob-name").value.trim();
+  const rolle  = document.getElementById("ob-rolle").value.trim();
+  const firma  = document.getElementById("ob-firma").value.trim();
+  const budget = document.getElementById("ob-budget").value;
+  const ziel   = document.getElementById("ob-ziel").value;
+  if (!name) { toast("Bitte Namen eingeben!"); obGo(1); return; }
+  const b = await post("/benutzer", { name, rolle, firma, monatsBudget:budget, ziel });
+  updateUserUI(b);
+  document.getElementById("onboarding").classList.add("hidden");
+  toast("✅ Willkommen, " + name + "!");
+  loadAll();
+}
+
+// ══════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════
+const TITLES = {dashboard:"Dashboard",analyse:"Neue Analyse",vergleich:"Vergleichs-Tool",report:"Fortschrittsreport",abos:"Abo-Tracker",historie:"Historie",profil:"Profil"};
+
+function setupNav() {
+  document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => zeige(b.dataset.s)));
+}
+
+function zeige(n) {
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.s===n));
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("section-"+n).classList.add("active");
+  document.getElementById("tb-ttl").textContent = TITLES[n]||n;
+  if (["dashboard","historie","report"].includes(n)) loadAll();
+  if (n==="abos") loadAbos();
+}
+
+// ══════════════════════════════════════════════
+// API
+// ══════════════════════════════════════════════
+const get  = url => fetch(url).then(r=>r.json());
+const post = (url,d) => fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(r=>r.json());
+
+// ══════════════════════════════════════════════
+// LOAD ALL
+// ══════════════════════════════════════════════
+async function loadAll() {
+  try {
+    const [hist, stat, benutzer] = await Promise.all([get("/historie"), get("/statistik"), get("/benutzer")]);
+    if (benutzer) updateUserUI(benutzer);
+    renderDash(stat, hist, benutzer);
+    renderHistorie(hist);
+    renderReport(stat, hist);
+    renderKatStats(stat);
+    document.getElementById("nav-cnt").textContent = hist.length;
+    document.getElementById("h-cnt").textContent   = hist.length + " Einträge";
+  } catch(e) { console.error(e); }
+}
+
+// ══════════════════════════════════════════════
+// USER UI
+// ══════════════════════════════════════════════
+function updateUserUI(b) {
+  if (!b) return;
+  const i = b.name.charAt(0).toUpperCase();
+  ["sb-av","p-av"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=i; });
+  set("sb-nm", b.name); set("sb-rl", b.rolle||"Analyst");
+  set("p-nm",  b.name); set("p-rl",  (b.rolle||"")+(b.firma?" · "+b.firma:""));
+  set("p-since","Dabei seit "+(b.erstelltAm||"—"));
+  set("dash-ziel", b.ziel || "Dein persönliches Decision Intelligence Dashboard.");
+  ["pp-n","pp-r","pp-f","pp-b","pp-z"].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    const vals = [b.name, b.rolle||"", b.firma||"", b.monatsBudget||"", b.ziel||""];
+    el.value = vals[i];
+  });
+}
+
+function set(id, val) { const el=document.getElementById(id); if(el) el.textContent=val; }
+
+// ══════════════════════════════════════════════
+// VORLAGEN
+// ══════════════════════════════════════════════
+async function loadVorlagen() {
+  const vl = await get("/vorlagen");
+  document.getElementById("vp-grid").innerHTML = vl.map(v=>`
+    <div class="vp" id="vp-${v.id}" onclick="vpWahl('${v.id}',${JSON.stringify(v.felder).replace(/"/g,'&quot;')})">
+      <span class="vp-ico">${v.icon}</span>
+      <div><div class="vp-name">${v.name}</div><div class="vp-desc">${v.beschreibung}</div></div>
+    </div>
+  `).join("");
+}
+
+function vpWahl(id, f) {
+  document.querySelectorAll(".vp").forEach(p=>p.classList.remove("active"));
+  if (activeVorlage===id) { activeVorlage=null; return; }
+  document.getElementById("vp-"+id).classList.add("active");
+  activeVorlage = id;
+  if (f.kategorie)    document.getElementById("f-kat").value = f.kategorie;
+  if (f.nutzen)       document.getElementById("f-nut").value = f.nutzen;
+  if (f.dringlichkeit)document.getElementById("f-dri").value = f.dringlichkeit;
+}
+
+// ══════════════════════════════════════════════
+// ANALYSE
+// ══════════════════════════════════════════════
+function calcScore(nutzen, notwendigkeit, leisten, dringlichkeit, preis) {
+  let p = 0;
+  if (nutzen==="hoch")    p+=2.5; else if (nutzen==="mittel")  p+=1.0; else p-=0.5;
+  if (notwendigkeit==="ja") p+=2.5; else if (notwendigkeit==="vielleicht") p+=1.0; else p-=1.0;
+  if (leisten==="ja")    p+=2.5; else if (leisten==="knapp")  p+=0.5; else p-=2.0;
+  if (dringlichkeit==="hoch") p+=1.5; else if (dringlichkeit==="mittel") p+=0.5;
+  if (preis>500) p-=0.5; if (preis>2000) p-=0.5; if (preis>5000) p-=0.5;
+  return Math.min(10, Math.max(0, Math.round(p*10)/10));
+}
+
+function scoreToType(score) {
+  if (score>=6.5) return {typ:"kaufen",  emoji:"✅", titel:"Kauf empfohlen"};
+  if (score>=4)   return {typ:"vorsicht", emoji:"🤔", titel:"Überdenken empfohlen"};
+  return                  {typ:"lassen",  emoji:"🚫", titel:"Nicht empfohlen"};
+}
+
+function analyse() {
+  const produkt = document.getElementById("f-p").value.trim();
+  const preis   = parseFloat(document.getElementById("f-pr").value)||0;
+  const kat     = document.getElementById("f-kat").value;
+  const prio    = document.getElementById("f-prio").value;
+  const nutzen  = document.getElementById("f-nut").value;
+  const notw    = document.getElementById("f-not").value;
+  const les     = document.getElementById("f-les").value;
+  const dri     = document.getElementById("f-dri").value;
+
+  if (!produkt||!kat||!nutzen||!notw||!les||!dri) return toast("⚠️ Bitte alle Felder ausfüllen!");
+
+  const score = calcScore(nutzen, notw, les, dri, preis);
+  const {typ, emoji, titel} = scoreToType(score);
+
+  const texts = {
+    kaufen:   `"${produkt}" erfüllt alle wesentlichen Kriterien. Hoher Nutzen, Budget passt, Notwendigkeit gegeben. Die Analyse empfiehlt den Kauf.`,
+    vorsicht: `"${produkt}" ist nicht eindeutig. Wende die 24h-Regel an oder prüfe Alternativen. Entscheide erst nach reiflicher Überlegung.`,
+    lassen:   `"${produkt}" überzeugt in der Analyse nicht. Das Nutzen-Kosten-Verhältnis ist ungünstig. Investiere das Budget sinnvoller.`
+  };
+
+  pending = { produkt, preis, ergebnis:typ, score, kategorie:kat, prioritaet:prio, vorlage:activeVorlage,
+    datum: new Date().toLocaleDateString("de-DE"), nutzen, notwendigkeit:notw, leisten:les, dringlichkeit:dri };
+
+  // Score bar
+  document.getElementById("score-wrap").style.display = "block";
+  document.getElementById("s-num").textContent = score+" / 10";
+  const sf = document.getElementById("s-fill");
+  sf.style.background = score>=6.5?"var(--mint-dark)":score>=4?"var(--yellow)":"var(--red)";
+  setTimeout(()=>sf.style.width=(score/10*100)+"%", 80);
+
+  // Result
+  const rb = document.getElementById("r-box");
+  rb.className = "result-box "+typ; rb.style.display = "block";
+  document.getElementById("r-em").textContent = emoji;
+  document.getElementById("r-ti").textContent = titel;
+  document.getElementById("r-tx").textContent = texts[typ];
+  document.getElementById("r-mt").innerHTML = `
+    <span class="r-chip">📦 ${kat}</span>
+    <span class="r-chip">💶 ${preis}€</span>
+    <span class="r-chip">⚡ Score: ${score}</span>
+    <span class="r-chip">🎯 ${prio}</span>
+  `;
+
+  // KI-Analyse starten
+  const kiBlock = document.getElementById("ki-block");
+  kiBlock.style.display = "block";
+  document.getElementById("ki-text").textContent = "KI analysiert…";
+
+  fetch("/ki-analyse", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({produkt,preis,kategorie:kat,nutzen,notwendigkeit:notw,leisten:les,dringlichkeit:dri,score,ergebnis:typ})
+  }).then(r=>r.json()).then(d=>{
+    document.getElementById("ki-text").textContent = d.kommentar;
+    if (pending) pending.kiKommentar = d.kommentar;
+  }).catch(()=>{
+    document.getElementById("ki-text").textContent = "KI-Analyse nicht verfügbar.";
+  });
+}
+
+async function speichern() {
+  if (!pending) return;
+  await post("/entscheidung", pending);
+  toast("✅ Analyse gespeichert!");
+  resetForm(); loadAll();
+}
+
+function resetForm() {
+  ["f-p","f-pr","f-kat","f-nut","f-not","f-les","f-dri"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-prio").value = "Mittel";
+  document.getElementById("r-box").style.display      = "none";
+  document.getElementById("score-wrap").style.display = "none";
+  document.getElementById("s-fill").style.width       = "0%";
+  document.getElementById("ki-block").style.display   = "none";
+  document.querySelectorAll(".vp").forEach(p=>p.classList.remove("active"));
+  activeVorlage = null; pending = null;
+}
+
+async function loeschen(id) {
+  await fetch("/entscheidung/"+id,{method:"DELETE"});
+  toast("Eintrag gelöscht"); loadAll();
+}
+
+// ══════════════════════════════════════════════
+// VERGLEICHS-TOOL
+// ══════════════════════════════════════════════
+function vergleichen() {
+  const a = {
+    name: document.getElementById("ca-p").value.trim(),
+    preis: parseFloat(document.getElementById("ca-pr").value)||0,
+    nutzen: document.getElementById("ca-nut").value,
+    notw:   document.getElementById("ca-not").value,
+    les:    document.getElementById("ca-les").value,
+  };
+  const b = {
+    name: document.getElementById("cb-p").value.trim(),
+    preis: parseFloat(document.getElementById("cb-pr").value)||0,
+    nutzen: document.getElementById("cb-nut").value,
+    notw:   document.getElementById("cb-not").value,
+    les:    document.getElementById("cb-les").value,
+  };
+
+  if (!a.name||!b.name||!a.nutzen||!b.nutzen) return toast("⚠️ Bitte beide Optionen vollständig ausfüllen!");
+
+  const sA = calcScore(a.nutzen, a.notw, a.les, "mittel", a.preis);
+  const sB = calcScore(b.nutzen, b.notw, b.les, "mittel", b.preis);
+
+  const winner = sA >= sB ? "a" : "b";
+
+  const rows = [
+    { label:"Preis", a: a.preis+"€", b: b.preis+"€", win: a.preis<=b.preis?"a":"b" },
+    { label:"Nutzen", a: a.nutzen, b: b.nutzen, win: ["hoch","mittel","niedrig"].indexOf(a.nutzen) <= ["hoch","mittel","niedrig"].indexOf(b.nutzen)?"a":"b" },
+    { label:"Budget-Sit.", a: a.les, b: b.les, win: ["ja","knapp","nein"].indexOf(a.les) <= ["ja","knapp","nein"].indexOf(b.les)?"a":"b" },
+    { label:"Score", a: sA+"/10", b: sB+"/10", win: winner },
+  ];
+
+  document.getElementById("cr-rows").innerHTML = `
+    <div class="cr-row" style="background:var(--bg);margin-bottom:4px">
+      <div class="cr-label"></div>
+      <div class="cr-label" style="color:var(--mint-text);font-weight:800">Option A</div>
+      <div class="cr-label" style="color:var(--blue);font-weight:800">Option B</div>
+    </div>
+    ${rows.map(r=>`
+      <div class="cr-row">
+        <div class="cr-label">${r.label}</div>
+        <div class="cr-val ${r.win==='a'?'winner':''}">${r.a} ${r.win==='a'?'✓':''}</div>
+        <div class="cr-val ${r.win==='b'?'winner':''}">${r.b} ${r.win==='b'?'✓':''}</div>
+      </div>
+    `).join("")}
+  `;
+
+  const {emoji:emA, titel:tiA} = scoreToType(sA);
+  const {emoji:emB, titel:tiB} = scoreToType(sB);
+
+  document.getElementById("cr-verdict").innerHTML = `
+    <div class="cr-verdict-card ${winner==='a'?'winner':'loser'}">
+      <div class="cv-name">${a.name}</div>
+      <div class="cv-score ${winner==='a'?'w':'l'}">${sA}</div>
+      <div class="cv-badge">${emA} ${tiA}</div>
+      ${winner==='a'?'<div style="margin-top:6px;font-size:.65rem;font-weight:800;color:var(--mint-text)">🏆 EMPFEHLUNG</div>':''}
+    </div>
+    <div class="cr-verdict-card ${winner==='b'?'winner':'loser'}">
+      <div class="cv-name">${b.name}</div>
+      <div class="cv-score ${winner==='b'?'w':'l'}">${sB}</div>
+      <div class="cv-badge">${emB} ${tiB}</div>
+      ${winner==='b'?'<div style="margin-top:6px;font-size:.65rem;font-weight:800;color:var(--mint-text)">🏆 EMPFEHLUNG</div>':''}
+    </div>
+  `;
+
+  document.getElementById("compare-result").classList.add("show");
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD RENDER
+// ══════════════════════════════════════════════
+function renderDash(s, hist, b) {
+  set("h-total",  s.total);
+  set("h-avg",    s.total ? s.avgScore : "—");
+  set("h-streak", s.streak||0);
+  set("ds-k",  s.kaufen);
+  set("ds-l",  s.lassen);
+  set("ds-bp", (s.budgetGeplant||0).toLocaleString("de-DE")+"€");
+  set("ds-bs", (s.budgetGespart||0).toLocaleString("de-DE")+"€");
+
+  // Line chart
+  const labels = (s.verlauf||[]).map(v=>v.datum);
+  const scores = (s.verlauf||[]).map(v=>v.score);
+  mkChart("lineChart","line",{
+    labels,
+    datasets:[{label:"Score",data:scores,borderColor:"#4dde4d",backgroundColor:"rgba(77,222,77,.08)",tension:.4,fill:true,pointRadius:4,pointBackgroundColor:"#4dde4d",pointBorderColor:"#fff",pointBorderWidth:2}]
+  },{scales:{y:{min:0,max:10,grid:{color:"rgba(150,150,150,.07)"},ticks:{color:"#8a96a8",font:{size:10}}},x:{grid:{display:false},ticks:{color:"#8a96a8",font:{size:10}}}},plugins:{legend:{display:false}}});
+
+  // Donut
+  mkChart("donutChart","doughnut",{
+    labels:["Kaufen","Vorsicht","Lassen"],
+    datasets:[{data:[s.kaufen||0,s.vorsicht||0,s.lassen||0],backgroundColor:["#4dde4d","#d69e2e","#e53e3e"],borderWidth:0,hoverOffset:4}]
+  },{cutout:"68%",plugins:{legend:{position:"bottom",labels:{color:"#8a96a8",font:{size:10},padding:10}}}});
+
+  // Recent
+  const tb = document.getElementById("dash-rec");
+  if (!hist.length) { tb.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-4);font-size:.75rem">Noch keine Einträge</td></tr>`; return; }
+  tb.innerHTML = hist.slice(0,5).map(h=>`
+    <tr>
+      <td><strong>${h.produkt}</strong></td>
+      <td><span class="chip">${h.kategorie}</span></td>
+      <td><strong>${h.score}</strong></td>
+      <td><span class="badge ${h.ergebnis}">${h.ergebnis==="kaufen"?"✅ Kaufen":h.ergebnis==="lassen"?"🚫 Lassen":"🤔 Vorsicht"}</span></td>
+      <td style="color:var(--text-4)">${h.datum}</td>
+    </tr>
+  `).join("");
+}
+
+// ══════════════════════════════════════════════
+// HISTORIE RENDER
+// ══════════════════════════════════════════════
+function renderHistorie(hist) {
+  const tb = document.getElementById("h-body");
+  if (!hist.length) { tb.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-4);font-size:.75rem">Noch keine Einträge</td></tr>`; return; }
+  tb.innerHTML = hist.map(h=>`
+    <tr>
+      <td><strong>${h.produkt}</strong></td>
+      <td>${h.preis.toLocaleString("de-DE")}€</td>
+      <td><span class="chip">${h.kategorie}</span></td>
+      <td><strong>${h.score}</strong></td>
+      <td style="color:var(--text-3)">${h.prioritaet||"—"}</td>
+      <td><span class="badge ${h.ergebnis}">${h.ergebnis==="kaufen"?"✅ Kaufen":h.ergebnis==="lassen"?"🚫 Lassen":"🤔 Vorsicht"}</span></td>
+      <td style="font-size:.68rem;color:var(--text-4);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.kiKommentar?'🤖 '+h.kiKommentar.slice(0,40)+'…':'—'}</td>
+      <td style="color:var(--text-4)">${h.datum}</td>
+      <td><button class="del-btn" onclick="loeschen(${h.id})">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+// ══════════════════════════════════════════════
+// REPORT RENDER
+// ══════════════════════════════════════════════
+function renderReport(s, hist) {
+  const rate = s.total ? Math.round(s.kaufen/s.total*100) : 0;
+  set("rk-total", s.total);
+  set("rk-avg",   s.total ? s.avgScore : "—");
+  set("rk-rate",  s.total ? rate+"%" : "—");
+
+  // Line all
+  const labels = [...hist].reverse().map((_,i)=>"#"+(i+1));
+  const scores = [...hist].reverse().map(h=>h.score);
+  mkChart("reportLine","line",{
+    labels,
+    datasets:[{label:"Score",data:scores,borderColor:"#4dde4d",backgroundColor:"rgba(77,222,77,.06)",tension:.3,fill:true,pointRadius:3,pointBackgroundColor:"#4dde4d"}]
+  },{scales:{y:{min:0,max:10,grid:{color:"rgba(150,150,150,.07)"},ticks:{color:"#8a96a8",font:{size:10}}},x:{grid:{display:false},ticks:{color:"#8a96a8",font:{size:10}}}},plugins:{legend:{display:false}}});
+
+  // Bar by category
+  const cats = Object.keys(s.katStats||{});
+  const catVals = cats.map(k=>s.katStats[k].total);
+  mkChart("reportBar","bar",{
+    labels: cats,
+    datasets:[{label:"Analysen",data:catVals,backgroundColor:"rgba(77,222,77,.7)",borderRadius:6,borderSkipped:false}]
+  },{scales:{y:{grid:{color:"rgba(150,150,150,.07)"},ticks:{color:"#8a96a8",font:{size:10}}},x:{grid:{display:false},ticks:{color:"#8a96a8",font:{size:10}}}},plugins:{legend:{display:false}}});
+
+  // Quality text
+  const el = document.getElementById("report-qual");
+  if (!hist.length) { el.innerHTML=`<div class="empty-state">Noch keine Daten</div>`; return; }
+  const trend = hist.length>=2 ? hist[0].score - hist[hist.length-1].score : 0;
+  el.innerHTML = `
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:.7rem;color:var(--text-4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Trend</div>
+        <div style="font-size:1.1rem;font-weight:800;color:${trend>=0?'var(--mint-text)':'var(--red)'}">${trend>=0?'↑':'↓'} ${Math.abs(trend).toFixed(1)} Punkte</div>
+        <div style="font-size:.72rem;color:var(--text-3)">${trend>=0?'Verbesserung':'Verschlechterung'} seit Start</div>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:.7rem;color:var(--text-4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Bester Score</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--mint-text)">${Math.max(...hist.map(h=>h.score))}/10</div>
+        <div style="font-size:.72rem;color:var(--text-3)">${hist.find(h=>h.score===Math.max(...hist.map(h=>h.score)))?.produkt||"—"}</div>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <div style="font-size:.7rem;color:var(--text-4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Guter Streak</div>
+        <div style="font-size:1.1rem;font-weight:800;color:var(--yellow)">${s.streak||0}x 🔥</div>
+        <div style="font-size:.72rem;color:var(--text-3)">Score ≥ 6 in Folge</div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// KAT STATS
+// ══════════════════════════════════════════════
+function renderKatStats(s) {
+  const el = document.getElementById("kat-stats");
+  const keys = Object.keys(s.katStats||{});
+  if (!keys.length) { el.innerHTML=`<div class="empty-state">Noch keine Daten</div>`; return; }
+  el.innerHTML = keys.map(k=>{
+    const d = s.katStats[k];
+    const rate = Math.round(d.kaufen/d.total*100);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+      <span style="font-size:.75rem;font-weight:600;color:var(--text-2)">${k}</span>
+      <div style="display:flex;gap:5px;align-items:center">
+        <span style="font-size:.62rem;color:var(--text-4)">${d.total}x</span>
+        <span class="badge kaufen">${rate}% ✅</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ══════════════════════════════════════════════
+// ABOS
+// ══════════════════════════════════════════════
+async function loadAbos() {
+  abos = await get("/abos");
+  renderAbos();
+}
+
+function renderAbos() {
+  const monatlich = abos.reduce((s,a)=>{
+    const p = a.preis||0;
+    if (a.zyklus==="jährlich")   return s + p/12;
+    if (a.zyklus==="wöchentlich") return s + p*4.33;
+    return s + p;
+  },0);
+
+  set("abo-sum",   monatlich.toFixed(2));
+  set("abo-count", abos.length+" Abos");
+  set("abo-yearly",(monatlich*12).toFixed(0)+"€/Jahr");
+
+  const grid = document.getElementById("abo-grid");
+  if (!abos.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Noch keine Abos. Füge dein erstes hinzu!</div>`;
+  } else {
+    grid.innerHTML = abos.map(a=>`
+      <div class="abo-card">
+        <button class="abo-del" onclick="aboDel(${a.id})">✕</button>
+        <div class="abo-name">${a.name}</div>
+        <div class="abo-preis">${a.preis}€ <span class="abo-zykl">/ ${a.zyklus}</span></div>
+        <div class="abo-kat"><span class="chip">${a.kategorie}</span></div>
+      </div>
+    `).join("");
+  }
+
+  // Abo Chart
+  if (abos.length) {
+    mkChart("aboChart","doughnut",{
+      labels: abos.map(a=>a.name),
+      datasets:[{data:abos.map(a=>a.preis),backgroundColor:["#4dde4d","#3182ce","#d69e2e","#e53e3e","#805ad5","#38b2ac","#ed8936"],borderWidth:0}]
+    },{cutout:"65%",plugins:{legend:{position:"bottom",labels:{color:"#8a96a8",font:{size:10},padding:8}}}});
+  }
+}
+
+async function aboHinzu() {
+  const name = document.getElementById("a-n").value.trim();
+  const preis = document.getElementById("a-p").value;
+  const zyklus = document.getElementById("a-z").value;
+  const kategorie = document.getElementById("a-k").value;
+  if (!name||!preis) return toast("Name und Preis ausfüllen!");
+  await post("/abos",{name,preis,zyklus,kategorie});
+  document.getElementById("a-n").value = "";
+  document.getElementById("a-p").value = "";
+  toast("✅ Abo hinzugefügt!"); loadAbos();
+}
+
+async function aboDel(id) {
+  await fetch("/abos/"+id,{method:"DELETE"});
+  toast("Abo gelöscht"); loadAbos();
+}
+
+// ══════════════════════════════════════════════
+// PROFIL
+// ══════════════════════════════════════════════
+async function profilSave() {
+  const name  = document.getElementById("pp-n").value.trim();
+  const rolle = document.getElementById("pp-r").value.trim();
+  const firma = document.getElementById("pp-f").value.trim();
+  const budget= document.getElementById("pp-b").value;
+  const ziel  = document.getElementById("pp-z").value;
+  if (!name) return toast("Bitte Namen eingeben!");
+  const b = await post("/benutzer",{name,rolle,firma,monatsBudget:budget,ziel});
+  updateUserUI(b); toast("✅ Profil gespeichert!");
+}
+
+// ══════════════════════════════════════════════
+// CHART HELPER
+// ══════════════════════════════════════════════
+function mkChart(id, type, data, options={}) {
+  if (charts[id]) charts[id].destroy();
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  charts[id] = new Chart(canvas, {
+    type, data,
+    options: { responsive:true, maintainAspectRatio:false, ...options }
+  });
+}
+
+// ══════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════
+function toggleTheme() {
+  const h = document.documentElement;
+  const dark = h.getAttribute("data-theme")==="dark";
+  h.setAttribute("data-theme", dark?"light":"dark");
+  document.querySelector(".theme-btn").textContent = dark?"🌙":"☀️";
+  setTimeout(loadAll, 100);
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.opacity="1"; t.style.transform="translateY(0)";
+  setTimeout(()=>{t.style.opacity="0";t.style.transform="translateY(8px)";},3000);
+}
+</script>
+</body>
+</html>
